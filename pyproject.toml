@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blackjack"
+verion = "0.1.0"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+# 2. Point setuptools directly to your file
+dependencies = {file = ["requirements.txt"]}
+
+[project.scripts]
+start = "src.main:main"
+
+[tool.mypy]
+python_version = "3.14.6"
+
+[tool.pytest.ini_options]
+# Minimum version of pytest required
+minversion = "8.0"
+xfail_strict = true
+
+# Always run pytest with these command-line flags
+addopts = [
+    "-v",
+    "--tb=short",
+    "--cov", "src",
+    "--cov-config", "pyproject.toml",
+    "--cov-report", "term-missing",
+    "--color=yes",
+    "--cov-fail-under", "80"
+]
+
+# Directories pytest should search for tests
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.coverage.paths]
+source = ["src/"]
+
+[tool.ruff]
+# Target your specific Python version
+target-version = "py314"
+# Adjust to your preferred line length (Black's default is 88)
+line-length = 120
+
+[tool.ruff.lint]
+# Enable specific rule sets (E/W = Flake8, F = Pyflakes, I = isort)
+select = ["E", "F", "W", "I"]
