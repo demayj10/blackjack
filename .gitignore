@@ -12,3 +12,12 @@ ENV/
 .pytest_cache/
 .pytest_cache/**/*
 .coverage
+
+# Python setup generation
+*.egg-info/
+
+# Tox
+.tox/
+
+# Ruff
+.ruff_cache/

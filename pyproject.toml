@@ -4,16 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blackjack"
-verion = "0.1.0"
+version = "0.1.0"
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 
 [tool.setuptools.dynamic]
 # 2. Point setuptools directly to your file
 dependencies = {file = ["requirements.txt"]}
-
-[project.scripts]
-start = "src.main:main"
 
 [tool.mypy]
 python_version = "3.14.6"
@@ -25,13 +22,14 @@ xfail_strict = true
 
 # Always run pytest with these command-line flags
 addopts = [
-    "-v",
+    "-v",                               # Verbose output
+    "-n", "auto",                       # Parallel Test Execution
     "--tb=short",
-    "--cov", "src",
+    "--cov", "src",                     # Dir to collect coverage from
     "--cov-config", "pyproject.toml",
     "--cov-report", "term-missing",
     "--color=yes",
-    "--cov-fail-under", "80"
+    "--cov-fail-under", "98"            # Coverage threshold
 ]
 
 # Directories pytest should search for tests
@@ -40,6 +38,9 @@ testpaths = ["tests"]
 [tool.coverage.run]
 source = ["src"]
 branch = true
+omit = [
+    "src/main.py"
+]
 
 [tool.coverage.paths]
 source = ["src/"]

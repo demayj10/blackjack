@@ -1,5 +1,6 @@
 from models.deck import Deck
 
+
 def main():
     deck: Deck = Deck()
     print(deck)

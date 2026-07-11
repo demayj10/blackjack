@@ -1,6 +1,7 @@
-from typing import Self, List
-from models.card import Rank, Card
 import random
+from typing import List, Self
+
+from models.card import Card, Rank
 
 
 class Deck:
@@ -13,6 +14,11 @@ class Deck:
     cards = ", ".join(str(card) for card in self.deck).strip()
     return f"[{cards}]"
 
+
+  def __len__(self: Self) -> int:
+    return len(self.deck)
+
+
   def _build_deck(self: Self) -> List[Card]:
     return [Card(rank) for rank in Rank for _ in range(4)]
 
@@ -20,15 +26,16 @@ class Deck:
   def shuffle(self: Self) -> None:
     random.shuffle(self.deck)
 
-  
-  def pop(self: Self) -> Card:
-    card: Card = self.deck.pop()
+
+  def draw(self: Self) -> Card:
+    card: Card = self.deck.pop(0)
     self.discard.append(card)
     if not len(self.deck):
       self._reset_deck()
     return card
-  
-  
+
+
   def _reset_deck(self: Self) -> None:
-    self.deck = self.discard()
+    self.deck = self.discard
+    self.discard = []
     self.shuffle()
