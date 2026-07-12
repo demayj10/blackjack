@@ -1,0 +1,40 @@
+{
+  "name": "BlackJack",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-containers",
+        "dbaeumer.vscode-eslint",
+        "formulahendry.vscode-mysql",
+        "esbenp.prettier-vscode",
+        "ms-python.vscode-pylance",
+        "ms-python.python",
+        "ms-python.debugpy",
+        "rms-python.vscode-python-envs",
+        "mechatroner.rainbow-csv",
+        "threadheap.serverless-ide-vscode",
+        "rburkeholland.simple-react-snippets",
+        "amodio.toggle-excluded-files",
+        "vscode-icons-team.vscode-icons",
+        "ms-vscode-remote.remote-wsl"
+      ],
+      "settings": {
+        "files.exclude": {
+          "**/.git": true,
+          "**/.svn": true,
+          "**/.hg": true,
+          "**/.DS_Store": true,
+          "**/Thumbs.db": true,
+          "**/.pytest_cache/": true,
+          ".pytest_cache/**/*": true,
+          ".coverage": true,
+          ".venv/": true,
+          "**/__pycache__/": true,
+          "**/*.egg-info/": true,
+          "**/.ruff_cache": true,
+          "**/.tox/": true
+        }
+      }
+    }
+  }
+}
