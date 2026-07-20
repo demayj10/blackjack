@@ -1,3 +1,5 @@
+// This is not currently working with Docker
+// Serves as a file of record for extensions and settings for the time being
 {
   "name": "BlackJack",
   "customizations": {
