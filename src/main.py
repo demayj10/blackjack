@@ -17,15 +17,31 @@ CARDS: Dict[str] = {
     "K": 13
 }
 
+BLACK_JACK = 21
+DEALER_MIN = 16
+
 FACE_CARDS: Set[str] = ("J", "Q", "K")
 
 def print_hand(who: str, hand_total: int, hand: List[str]) -> None:
     print(f"""
-    -----------------------
-    | {who} | {hand_total}     |
-    | {hand}            |
-    -----------------------
+    ---------------------
+    | {who} | {hand_total}  |
+    | {hand}      |
+    ---------------------
 """)
+
+def get_card_value(card: str) -> int:
+    if card in FACE_CARDS:
+        return 10
+    return CARDS[card]
+
+
+def deal_card(deck: List[str], curr_hand_total: int, curr_hand: List[str]) -> int:
+    card = deck.pop()
+    curr_hand_total += get_card_value(card=card)
+    curr_hand.append(card)
+    return curr_hand_total
+
 
 def main():
     # Setup the cards
@@ -35,12 +51,12 @@ def main():
 
     # Init player
     current_balance: int = 1000
-    curr_player_hand: List[str] = []
-    curr_player_hand_total: int = 0
+    player_hand: List[str] = []
+    player_hand_total: int = 0
 
     # Init dealer
-    curr_dealer_hand: List[str] = []
-    curr_dealer_hand_total: int = 0
+    dealer_hand: List[str] = []
+    dealer_hand_total: int = 0
 
     player_continue = "y"
 
@@ -48,93 +64,75 @@ def main():
     while current_balance > 0 and player_continue == "y":
         is_finished = False
         if len(vegas_shoe) < 15:
-            vegas_shoe.append(discard)
+            vegas_shoe.extend(discard)
+            discard.clear()
             random.shuffle(vegas_shoe)
             print("Deck reshuffled")
 
         # Init deal
         for _ in range(2):
-            pcard = vegas_shoe.pop()
-            if pcard in FACE_CARDS:
-                curr_player_hand_total += 10
-            else:
-                curr_player_hand_total += CARDS[pcard]
-            curr_player_hand.append(pcard)
-
-            dcard = vegas_shoe.pop()
-            if dcard in FACE_CARDS:
-                curr_dealer_hand_total += 10
-            else:
-                curr_dealer_hand_total += CARDS[dcard]
-            curr_dealer_hand.append(dcard)
+            player_hand_total = deal_card(deck=vegas_shoe, curr_hand_total=player_hand_total, curr_hand=player_hand)
+            dealer_hand_total = deal_card(deck=vegas_shoe, curr_hand_total=dealer_hand_total, curr_hand=dealer_hand)
 
         # Print init hands
-        print_hand("Player", curr_player_hand_total, curr_player_hand)
-        print_hand("Dealer", curr_dealer_hand_total, curr_dealer_hand)
+        print_hand("Player", player_hand_total, player_hand)
+        print_hand("Dealer", dealer_hand_total, dealer_hand)
 
-        user_input: str = input("Would you like to hit (h) or stay (s)?")
-        while user_input == "h" and curr_player_hand_total < 21:
+        user_input: str = input("Would you like to hit (h) or stay (s)?\t")
+        while user_input == "h" and player_hand_total < BLACK_JACK:
             # Hit -- draw a card
-            pcard = vegas_shoe.pop()
-            if pcard in FACE_CARDS:
-                curr_player_hand_total += 10
-            else:
-                curr_player_hand_total += CARDS[pcard]
-            curr_player_hand.append(pcard)
+            player_hand_total = deal_card(deck=vegas_shoe, curr_hand_total=player_hand_total, curr_hand=player_hand)
 
-            if curr_player_hand_total >= 21:
-                if curr_player_hand_total > 21:
-                    print(f"Player busts with {curr_player_hand_total}: [{curr_player_hand}]")
-                    is_finished = True
-                    current_balance -= 50
-                else:
-                    print_hand("Player", curr_player_hand_total, curr_player_hand)
+            if player_hand_total > BLACK_JACK:
+                print(f"Player busts with {player_hand_total}: [{player_hand}]")
+                is_finished = True
+                current_balance -= 50
+            elif player_hand_total == BLACK_JACK:
+                print_hand("Player", player_hand_total, player_hand)
             else:
-                print_hand("Player", curr_player_hand_total, curr_player_hand)
-                user_input: str = input("Would you like to hit (h) or stay (s)?")
+                print_hand("Player", player_hand_total, player_hand)
+                user_input = input("Would you like to hit (h) or stay (s)?\t")
 
         if not is_finished:
             # Player stays -- doesn't take a card
             # Dealer draws automatically until over 16 or bust
-            while curr_dealer_hand_total < 16:
-                dcard = vegas_shoe.pop()
-                if dcard in FACE_CARDS:
-                    curr_dealer_hand_total += 10
-                else:
-                    curr_dealer_hand_total += CARDS[dcard]
-                curr_dealer_hand.append(dcard)
+            while dealer_hand_total < DEALER_MIN:
+                dealer_hand_total = deal_card(deck=vegas_shoe, curr_hand_total=dealer_hand_total, curr_hand=dealer_hand)
 
             # Determine outcome
-            if curr_dealer_hand_total >= 21:
+            if dealer_hand_total == BLACK_JACK:
                 # Dealer hits 21
-                if curr_dealer_hand_total == 21:
-                    if curr_player_hand_total == 21:
-                        print("Its a draw, both players have 21. No money lost")
-                    else:
-                        print("Dealer wins with 21")
-                        # TODO dynamic bet input
-                        current_balance -= 50
+                if player_hand_total == BLACK_JACK:
+                    print("Its a draw, both players have 21. No money lost")
+                else:
+                    print("Dealer wins with 21")
+                    # TODO dynamic bet input
+                    current_balance -= 50
                 # Dealer busts
-                elif curr_dealer_hand_total > 21:
-                    print(f"Dealer bust with {curr_dealer_hand_total}: [{str(curr_dealer_hand)}]")
-                    current_balance += 50
-            elif curr_player_hand_total > curr_dealer_hand_total:
-                print(f"Player's {curr_player_hand_total} beats dealer's {curr_dealer_hand_total}")
+            elif dealer_hand_total > BLACK_JACK:
+                print(f"Dealer bust with [{dealer_hand_total}]: [{str(dealer_hand)}]")
                 current_balance += 50
-            elif curr_player_hand_total < curr_dealer_hand_total:
-                print(f"Dealers's {curr_dealer_hand_total} beats player's {curr_player_hand_total}")
+            elif player_hand_total > dealer_hand_total:
+                print(f"Player's [{player_hand_total}] beats dealer's [{dealer_hand_total}]")
+                current_balance += 50
+            elif player_hand_total < dealer_hand_total:
+                print(f"Dealers's [{dealer_hand_total}] beats player's [{player_hand_total}]")
                 current_balance -= 50
             else:
                 print("It's a draw, no money lost")
 
 
-        player_continue = input("Would you like to continue? (y/n)")
+        player_continue = input("Would you like to continue? (y/n)\t")
 
         # Clear the hands
-        curr_player_hand_total = 0
-        curr_player_hand = []
-        curr_dealer_hand_total = 0
-        curr_dealer_hand = []
+        discard.extend(player_hand)
+        discard.extend(dealer_hand)
+
+        player_hand_total = 0
+        player_hand.clear()
+
+        dealer_hand_total = 0
+        dealer_hand.clear()
 
     print(f"Player current balance is: {current_balance}")
 
